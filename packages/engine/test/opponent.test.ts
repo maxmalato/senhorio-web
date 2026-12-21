@@ -12,6 +12,7 @@ import { transition } from '../src/engine';
 import { createRandomizer, createSeededRandom } from '../src/random';
 import { loadDefaultRules } from '../src/rules/load';
 import { checkInvariants } from '../src/sim/invariants';
+import { NEGOTIATION } from '../src/ai/negotiation';
 import { createContext, newGame } from '../src/state';
 import { BANK, type GameState } from '../src/types';
 import { setHouses, setOwner, testContext, testState } from './helpers';
@@ -90,7 +91,11 @@ describe('CT-62 · responder a uma venda simples', () => {
   function proposal(direction: 'buy' | 'sell', position: number, amount: number) {
     const ctx = testContext();
     const state = testState(ctx, { players: 2 });
-    state.pending = { type: 'trade', direction, position, amount, proposer: 0, other: 1 };
+    // venda simples nos termos únicos: comprar = recebe a propriedade e paga; vender = o contrário
+    state.pending =
+      direction === 'buy'
+        ? { type: 'trade', give: [], take: [position], money: amount, proposer: 0, other: 1 }
+        : { type: 'trade', give: [position], take: [], money: -amount, proposer: 0, other: 1 };
     return { ctx, state };
   }
 
@@ -99,7 +104,7 @@ describe('CT-62 · responder a uma venda simples', () => {
     setOwner(state, 1, 0);
     setOwner(state, 3, 1);
     expect(opponentDecision(state, ctx, never)).toEqual({ type: 'RESPOND_TRADE', accept: false });
-    state.pending = { ...state.pending!, amount: 60 * OPPONENT.sellCompletingFactor } as never;
+    state.pending = { ...state.pending!, money: 60 * NEGOTIATION.giveCompletingFactor } as never;
     expect(opponentDecision(state, ctx, never)).toEqual({ type: 'RESPOND_TRADE', accept: true });
   });
 

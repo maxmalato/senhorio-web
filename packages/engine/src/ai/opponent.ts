@@ -16,9 +16,10 @@ import {
   priceOf,
   propertyAt,
 } from '../state';
-import { isTradable, tradeTargets } from '../trade';
-import type { Action, EngineContext, GameState } from '../types';
+import { isTradable, tradableProperties, tradeTargets } from '../trade';
+import type { Action, EngineContext, GameState, TradePending } from '../types';
 import { BANK } from '../types';
+import { moneyToBalance, tradeBalance } from './negotiation';
 
 export const OPPONENT = {
   /** Reserva mínima de dinheiro depois de comprar, construir ou resgatar. */
@@ -30,13 +31,6 @@ export const OPPONENT = {
   proposalChance: 0.3,
   /** Quanto oferece, sobre o preço, pela propriedade que completa o grupo dele. */
   proposalPremium: 1.6,
-  /** Vender barato a peça que completa o grupo de outra pessoa: só por bem mais que o preço. */
-  sellCompletingFactor: 2.5,
-  sellOwnPairFactor: 2,
-  sellFactor: 1.2,
-  /** Comprar de outra pessoa: até um pouco acima do preço, ou o dobro se completar o grupo. */
-  buyFactor: 1.1,
-  buyCompletingFactor: 2,
   /** Com tantas propriedades ainda no banco, vale sair logo da prisão para comprar. */
   earlyGameUnowned: 8,
 } as const;
@@ -187,7 +181,10 @@ function improve(state: GameState, ctx: EngineContext, me: number, reserve: numb
   return null;
 }
 
-/** Tenta comprar de outra pessoa a rua que falta para completar um grupo. */
+/**
+ * Tenta conseguir a rua que falta para completar um grupo: compra pagando acima do preço,
+ * ou, sem dinheiro para isso, troca por uma propriedade sua que não faça falta (RN-098).
+ */
 function proposal(
   state: GameState,
   ctx: EngineContext,
@@ -203,39 +200,68 @@ function proposal(
     if (!targets.includes(owner)) continue;
     if (!completesGroup(state, ctx, position, me) || !isTradable(state, position, ctx)) continue;
     const amount = Math.round(priceOf(ctx, position) * OPPONENT.proposalPremium);
-    if (money - amount < reserve) continue;
-    return { type: 'PROPOSE_TRADE', direction: 'buy', position, amount, otherPlayer: owner };
+    if (money - amount >= reserve) {
+      return { type: 'PROPOSE_TRADE', direction: 'buy', position, amount, otherPlayer: owner };
+    }
+    const swap = swapFor(state, ctx, me, owner, position, money - reserve);
+    if (swap) return swap;
   }
   return null;
 }
 
-/** Resposta a uma venda simples dirigida ao adversário. */
-function respondToTrade(state: GameState, ctx: EngineContext, me: number, reserve: number): Action {
-  const pending = state.pending;
-  if (pending?.type !== 'trade') return { type: 'CONFIRM' };
-  const price = priceOf(ctx, pending.position);
-  const money = state.players[me]?.money ?? 0;
-  let accept: boolean;
-  if (pending.direction === 'buy') {
-    // a outra pessoa quer comprar uma propriedade do adversário
-    const group = groupOf(ctx, pending.position);
-    const ownPair =
-      group !== null &&
-      groupPositions(ctx, group).filter((p) => propertyAt(state, p).owner === me).length >= 2;
-    const factor = completesGroup(state, ctx, pending.position, pending.proposer)
-      ? OPPONENT.sellCompletingFactor
-      : ownPair
-        ? OPPONENT.sellOwnPairFactor
-        : OPPONENT.sellFactor;
-    accept = pending.amount >= price * factor || (money < reserve && pending.amount >= price);
-  } else {
-    // a outra pessoa quer vender uma propriedade ao adversário
-    const factor = completesGroup(state, ctx, pending.position, me)
-      ? OPPONENT.buyCompletingFactor
-      : OPPONENT.buyFactor;
-    accept = pending.amount <= price * factor && money - pending.amount >= reserve;
+/**
+ * Troca uma propriedade minha por `wanted` (de `owner`), com o menor dinheiro que deixe o
+ * negócio bom para a outra parte. Nunca entrega rua de um par meu nem uma propriedade que
+ * complete o grupo da outra pessoa.
+ */
+function swapFor(
+  state: GameState,
+  ctx: EngineContext,
+  me: number,
+  owner: number,
+  wanted: number,
+  budget: number,
+): Action | null {
+  const step = ctx.rules.parameters.tradeStep;
+  let best: { give: number; money: number; cost: number } | null = null;
+  for (const give of tradableProperties(state, me, ctx)) {
+    if (ownsPairOf(state, ctx, give, me) || completesGroup(state, ctx, give, owner)) continue;
+    const money = moneyToBalance(state, ctx, [give], [wanted], me, owner, step);
+    if (money > budget) continue;
+    const cost = money + priceOf(ctx, give);
+    if (!best || cost < best.cost) best = { give, money, cost };
   }
-  return { type: 'RESPOND_TRADE', accept };
+  if (!best) return null;
+  return {
+    type: 'PROPOSE_SWAP',
+    otherPlayer: owner,
+    give: [best.give],
+    take: [wanted],
+    money: best.money,
+  };
+}
+
+function ownsPairOf(state: GameState, ctx: EngineContext, position: number, me: number): boolean {
+  const group = groupOf(ctx, position);
+  if (!group) return false;
+  return groupPositions(ctx, group).filter((p) => propertyAt(state, p).owner === me).length >= 2;
+}
+
+/**
+ * Resposta a uma negociação dirigida ao adversário (compra, venda ou troca): aceita se o que
+ * recebe vale pelo menos o que entrega e o dinheiro que paga não fura a reserva. Apertado de
+ * dinheiro, vende pelo preço de tabela.
+ */
+function respondToTrade(state: GameState, ctx: EngineContext, me: number, reserve: number): Action {
+  const pending = state.pending as TradePending;
+  const money = state.players[me]?.money ?? 0;
+  const pays = Math.max(0, -pending.money);
+  const fair = tradeBalance(state, ctx, pending, pending.proposer, me) >= 0;
+  const keepsReserve = pays === 0 || money - pays >= reserve;
+  const tableValue = pending.take.reduce((sum, p) => sum + priceOf(ctx, p), 0);
+  const needsCash =
+    money < reserve && pending.give.length === 0 && pending.money >= tableValue && tableValue > 0;
+  return { type: 'RESPOND_TRADE', accept: (fair && keepsReserve) || needsCash };
 }
 
 /** Levanta dinheiro preservando o que rende: hipoteca avulsas, vende casas, hipoteca o resto. */
