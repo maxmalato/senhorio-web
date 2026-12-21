@@ -11,6 +11,8 @@ export const ROOM_CODE_LENGTH = 6;
 export const REMOVE_AFTER_MS = 3 * 60 * 1000;
 /** Sala apagada depois de tanto tempo sem atividade (docs/01). */
 export const ROOM_TTL_MS = 12 * 60 * 60 * 1000;
+/** Propriedades por lado numa troca: nunca mais que as do tabuleiro (o motor confere o resto). */
+const MAX_TRADE_ITEMS = 40;
 /** Mensagem maior que isso é descartada. */
 export const MAX_MESSAGE_BYTES = 4096;
 /**
@@ -110,6 +112,7 @@ const ACTION_TYPES = new Set([
   'MORTGAGE',
   'REDEEM',
   'PROPOSE_TRADE',
+  'PROPOSE_SWAP',
   'RESPOND_TRADE',
   'DECLARE_BANKRUPTCY',
   'QUIT',
@@ -138,6 +141,20 @@ function parseAction(v: unknown): Action | null {
         amount: v.amount as number,
         otherPlayer: v.otherPlayer as number,
       };
+    case 'PROPOSE_SWAP': {
+      // listas de posições inteiras, nunca maiores que o tabuleiro
+      const positions = (x: unknown): x is number[] =>
+        Array.isArray(x) && x.length <= MAX_TRADE_ITEMS && x.every(int);
+      if (!int(v.otherPlayer) || !int(v.money)) return null;
+      if (!positions(v.give) || !positions(v.take)) return null;
+      return {
+        type: 'PROPOSE_SWAP',
+        otherPlayer: v.otherPlayer as number,
+        give: [...v.give],
+        take: [...v.take],
+        money: v.money as number,
+      };
+    }
     case 'RESPOND_TRADE':
       return typeof v.accept === 'boolean' ? { type: 'RESPOND_TRADE', accept: v.accept } : null;
     default:

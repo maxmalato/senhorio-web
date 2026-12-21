@@ -39,6 +39,21 @@ describe('mensagens do navegador', () => {
     ).toBeNull();
   });
 
+  it('troca: listas de posições inteiras, do tamanho do tabuleiro no máximo', () => {
+    const swap = (action: object) =>
+      parseClientMessage(
+        JSON.stringify({ type: 'action', action: { type: 'PROPOSE_SWAP', ...action } }),
+      );
+    expect(swap({ otherPlayer: 1, give: [5], take: [6, 15], money: -30 })).toEqual({
+      type: 'action',
+      action: { type: 'PROPOSE_SWAP', otherPlayer: 1, give: [5], take: [6, 15], money: -30 },
+    });
+    expect(swap({ otherPlayer: 1, give: [5], take: ['6'], money: 0 })).toBeNull();
+    expect(swap({ otherPlayer: 1, give: [5], take: [6], money: 1.5 })).toBeNull();
+    expect(swap({ otherPlayer: 1, give: 5, take: [6], money: 0 })).toBeNull();
+    expect(swap({ otherPlayer: 1, give: Array(41).fill(1), take: [], money: 0 })).toBeNull();
+  });
+
   it('o aparelho não pode pedir ações que só o servidor decide', () => {
     for (const type of ['START_TURN', 'TIME_UP', 'REMOVE_PLAYER']) {
       expect(

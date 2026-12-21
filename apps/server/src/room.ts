@@ -5,6 +5,7 @@ import {
   loadDefaultRules,
   newGame,
   transition,
+  upgradeState,
   type Action,
   type EngineContext,
   type GameEvent,
@@ -112,7 +113,10 @@ export class Room extends DurableObject<Env> {
     super(ctx, env);
     this.engine = createContext(RULES, createRandomizer(cryptoRandom()));
     void ctx.blockConcurrencyWhile(async () => {
-      this.room = (await ctx.storage.get<RoomRecord>('room')) ?? null;
+      const stored = (await ctx.storage.get<RoomRecord>('room')) ?? null;
+      // sala gravada por uma versão anterior (ex.: venda simples pendente no formato antigo)
+      if (stored?.game) stored.game = upgradeState(stored.game);
+      this.room = stored;
     });
   }
 

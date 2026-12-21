@@ -10,6 +10,7 @@ export {
   type Randomizer,
 } from './random';
 export { loadDefaultRules, parseRules } from './rules/load';
+export { upgradeState } from './migrate';
 export { validateRules } from './rules/validate';
 export type * from './rules/types';
 export * from './types';
