@@ -343,6 +343,16 @@ Modo um dispositivo (Etapa 3, `apps/web/src/lib/save/`):
 - **Áreas seguras:** instalado, o jogo ocupa a tela inteira do celular (`viewport-fit=cover`, barra de status translúcida no iPhone). As telas descontam `env(safe-area-inset-*)`: a barra de status em cima, a barra de início embaixo (no celular em pé, só pelas abas, uma vez) e o entalhe dos lados.
 - **Limite do navegador:** service worker e instalação só funcionam em https ou em `localhost`. Pela rede local (`http://192.168...`), o jogo e o salvamento funcionam, mas não a instalação nem o modo offline; no celular, isso é testado depois da publicação (Etapa 5).
 
+## Negociação entre jogadores
+
+| Item | Definição |
+| --- | --- |
+| Modelo único | `TradeTerms` no motor: `give` (o que o proponente entrega), `take` (o que recebe) e `money` (o que paga; negativo quando recebe). Compra (`PROPOSE_TRADE` buy), venda (`PROPOSE_TRADE` sell) e troca (`PROPOSE_SWAP`) viram esses termos; validação, proposta e resposta são uma só (`trade.ts`) |
+| Regra | RN-090 a RN-099 (docs/02): sem hipoteca, sem casas no grupo, pelo menos uma propriedade, dinheiro até o caixa de quem paga, limite de propostas somando tudo |
+| Tela | Negociar → Comprar, Vender ou Trocar. A troca é montada em `game/trade/SwapBuilder.svelte` (com quem, o que dá, o que recebe, dinheiro, conferir); o resumo (`TradeSummary.svelte`) aparece na confirmação e na resposta, do ponto de vista de quem olha. A lista de opções ganhou seleção múltipla (`OptionList` com `checked`) |
+| Computador | `ai/negotiation.ts`: um avaliador para compra, venda e troca, que olha como ficam os grupos depois do negócio (receber vale 1,1 × o preço, ou 2 × se completa um grupo; entregar custa 1,2 ×, 2 × se desfaz um par, 2,5 × se completa o grupo de outra pessoa). Sem dinheiro para comprar a rua que falta, propõe trocar por uma propriedade que não lhe faz falta, com o menor dinheiro que deixe o negócio bom para o outro |
+| Salas | O protocolo valida `PROPOSE_SWAP` (listas de posições inteiras, até o tamanho do tabuleiro); o servidor confere a regra com o mesmo motor. Sala gravada por uma versão anterior com venda simples pendente é convertida ao carregar (`upgradeState`) |
+
 ## Como jogar
 
 | Item | Definição |
