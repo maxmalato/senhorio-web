@@ -13,7 +13,7 @@ describe('Como jogar', () => {
       'Casas e hotéis',
       'Prisão',
       'Sorte, Revés e impostos',
-      'Hipoteca e venda simples',
+      'Hipoteca e negociação',
       'Dívidas e falência',
     ])
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();

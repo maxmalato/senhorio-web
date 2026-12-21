@@ -54,11 +54,11 @@ No D-05, “Usar carta” só aparece para quem tem a carta Saia da prisão. O c
 
 ## Menu ✱
 
-O menu abre só para o jogador da vez, em D-02, D-03, D-04, D-05 e D-08; cada ação mostra o efeito em dinheiro antes de confirmar. No D-05 (preso), “Venda simples” fica desabilitada com o motivo (RN-075).
+O menu abre só para o jogador da vez, em D-02, D-03, D-04, D-05 e D-08; cada ação mostra o efeito em dinheiro antes de confirmar. No D-05 (preso), “Negociar” fica desabilitada com o motivo (RN-075).
 
 | Código | Tela | Texto da tela | Opções | Consequência |
 | --- | --- | --- | --- | --- |
-| D-10 | Menu principal | O que você quer fazer, {jogador}? | **Construir** · Vender casas · Hipotecar · Resgatar · Venda simples · Pausar · Abandonar | Abre a tela escolhida; ações sem item possível ficam desabilitadas com o motivo |
+| D-10 | Menu principal | O que você quer fazer, {jogador}? | **Construir casas e hotel** · Vender casas · Hipotecar · Resgatar · Negociar · Pausar · Abandonar (na web; no Roku, “Construir” e “Venda simples”) | Abre a tela escolhida; ações sem item possível ficam desabilitadas com o motivo |
 | D-11 | Construir | Onde construir? Casa custa {valor} | Lista de ruas permitidas (▲ ▼), **Construir** · Concluir | Mostra a escada de aluguel antes e depois; só lista ruas que respeitam a construção uniforme (RN-052) |
 | D-12 | Vender casas | Vender casa por {valor}? | Lista de ruas com casas, **Vender** · Concluir | Recebe 50% do custo (RN-054) |
 | D-13 | Hipotecar | Hipotecar {casa} por {valor}? | Lista de propriedades sem casas no grupo, **Hipotecar** · Concluir | Recebe 50% do preço; deixa de cobrar aluguel (RN-060 a RN-062) |

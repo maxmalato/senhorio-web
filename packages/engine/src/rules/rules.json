@@ -744,11 +744,11 @@
     "D-10": {
       "text": "O que você quer fazer, {player}?",
       "options": [
-        "Construir",
+        "Construir casas e hotel",
         "Vender casas",
         "Hipotecar",
         "Resgatar",
-        "Venda simples",
+        "Negociar",
         "Pausar",
         "Abandonar"
       ]
@@ -872,7 +872,7 @@
         "Role os dois dados e ande a soma. A casa onde parar é resolvida na hora.",
         "Passou ou parou na Partida: receba {passStartBonus}.",
         "Dados iguais (dupla): jogue de novo. Três duplas seguidas mandam para a prisão.",
-        "Antes de rolar ou depois de resolver a casa, o Menu tem Construir, Vender casas, Hipotecar, Resgatar e Venda simples."
+        "Antes de rolar ou depois de resolver a casa, o Menu tem Construir casas e hotel, Vender casas, Hipotecar, Resgatar e Negociar."
       ]
     },
     "A-04": {
@@ -901,7 +901,7 @@
         "Vai para a prisão quem para em Vá para a prisão, tira essa carta ou faz três duplas seguidas. Não passa pela Partida.",
         "Para sair: tente uma dupla, pague {bail} ou use a carta Saia da prisão.",
         "No {maxJailTurns}º turno sem dupla, a fiança é obrigatória.",
-        "Preso não cobra aluguel nem faz vendas simples.",
+        "Preso não cobra aluguel nem negocia.",
         "Quem só para na Prisão pela soma dos dados está só visitando."
       ]
     },
@@ -914,7 +914,7 @@
       ]
     },
     "A-08": {
-      "text": "Hipoteca e venda simples",
+      "text": "Hipoteca e negociação",
       "options": [
         "Hipotecar dá {mortgagePercent}% do preço na hora. Para resgatar, devolva esse valor com {interestPercent}% de juros.",
         "Na sua vez, proponha comprar ou vender uma propriedade sem casas e sem hipoteca, por um valor em dinheiro. A outra pessoa aceita ou recusa.",
