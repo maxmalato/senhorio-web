@@ -10,6 +10,7 @@ export {
   type Randomizer,
 } from './random';
 export { loadDefaultRules, parseRules } from './rules/load';
+export { upgradeState } from './migrate';
 export { validateRules } from './rules/validate';
 export type * from './rules/types';
 export * from './types';
@@ -24,7 +25,7 @@ export {
   streetsWithSellableHouse,
 } from './building';
 export { mortgageableProperties, mortgageValue, redeemCost } from './mortgage';
-export { tradableProperties, tradeTargets } from './trade';
+export { tradableProperties, tradeKind, tradeTargets, isTradable, type TradeKind } from './trade';
 export { maxRaisable } from './debt';
 export { netWorth, ranking, type NetWorth } from './net-worth';
 export {

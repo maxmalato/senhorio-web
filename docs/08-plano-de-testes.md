@@ -33,6 +33,7 @@ Os 45 cenários do Roku (CT-01 a CT-45, em docs/referencia-roku/plano-de-testes-
 | CT-46 a CT-52 (cartas sem cenário no Roku) | `packages/engine/test/cards.test.ts` | Passando |
 | CT-53 a CT-58 (remover jogador desconectado) | `packages/engine/test/remove.test.ts` | Passando |
 | CT-59 a CT-66 (adversário do computador) | `packages/engine/test/opponent.test.ts` | Passando |
+| CT-67 a CT-72 (troca entre jogadores) | `packages/engine/test/swap.test.ts` | Passando |
 
 Cenários novos da web:
 
@@ -58,6 +59,12 @@ Cenários novos da web:
 | CT-64 | Computador | Prisão | Sai logo no começo ou com propriedade rendendo (RP-03); fica no fim sem nada para alugar |
 | CT-65 | Computador | Propor a compra da rua que falta | Oferece acima do preço |
 | CT-66 | Computador | Partidas inteiras só com o computador (40 sementes) | Toda decisão aceita, invariantes valem, a partida termina |
+| CT-67 | RN-098 | Troca de uma propriedade por outra, sem dinheiro | Aceita: donos trocados, dinheiro igual; recusada: nada muda |
+| CT-68 | RN-098 | Troca com dinheiro para um dos lados; só dar ou só receber | Quem propõe paga ou recebe a diferença |
+| CT-69 | RN-099 | O que a troca não aceita | Vazia, repetida, de quem não é dono, hipotecada, com casas no grupo, dinheiro acima do caixa, preso; limite de propostas somando compras, vendas e trocas |
+| CT-70 | RN-091 a RN-093 | Venda simples nos termos únicos | Comprar e vender continuam iguais (inclusive o valor mínimo de um passo) |
+| CT-71 | Computador | Avaliar uma troca | Recusa entregar a peça que completa o grupo de quem propõe sem compensação; aceita compensado; vê grupo completado por duas propriedades juntas |
+| CT-72 | Computador | Propor troca | Sem dinheiro para comprar, oferece uma propriedade que não lhe faz falta; com dinheiro, prefere comprar |
 | CT-58 | RN-082, RN-110 | Remover e sobrar um jogador enquanto quem fica tem uma carta revelada | A partida acaba e a carta volta ao baralho (achado pelo teste de invariantes) |
 
 O CT-42 do Roku gravava no registro do aparelho; na web, o motor confere que o estado vira JSON e volta igual, e a gravação no IndexedDB é testada na Etapa 3.
@@ -342,3 +349,26 @@ Conferência extra feita na implementação: as capturas de tela da sala de espe
 | 3 | Na partida, botão "?" no cabeçalho | As regras abrem por cima do tabuleiro; Fechar ou Voltar fecham |
 | 4 | Contra o computador ou no modo tempo, abrir as regras | O computador e o cronômetro esperam até fechar |
 | 5 | Numa sala, abrir as regras fora da vez | A partida segue normalmente para os outros |
+
+### Testes da troca entre jogadores
+
+| Teste | Onde | O que confere |
+| --- | --- | --- |
+| Regras da troca | `packages/engine/test/swap.test.ts` | CT-67 a CT-72 |
+| Invariantes | `packages/engine/test/invariants.test.ts` | Trocas válidas e inválidas ao acaso não quebram dinheiro, donos nem cartas |
+| Formato antigo | `packages/engine/test/migrate.test.ts` | Venda simples pendente gravada por uma versão anterior vira os termos únicos |
+| Protocolo | `packages/protocol/test/protocol.test.ts` | Troca com listas de posições inteiras, no máximo do tamanho do tabuleiro |
+| Tela | `apps/web/src/lib/game/Decision.test.ts` | Montar a troca passo a passo (seleção múltipla, Voltar sem perder o marcado, dinheiro), enviar, resposta com o resumo e Recusar em foco; sem propriedade marcada não segue |
+
+### Roteiro da troca
+
+| # | Passo | Esperado |
+| --- | --- | --- |
+| 1 | Menu → Negociar | Três opções: Comprar de alguém, Vender para alguém, Trocar com alguém |
+| 2 | Trocar com alguém → escolher a pessoa → marcar duas propriedades suas → Continuar | Marcas visíveis; destaque das escolhidas no tabuleiro |
+| 3 | Marcar uma propriedade da outra pessoa → Continuar → Você paga R$ 50 → Continuar | Resumo “Você dá / Você recebe” certo |
+| 4 | Enviar proposta | A outra pessoa vê o resumo do ponto de vista dela, com Recusar em foco |
+| 5 | Aceitar | Propriedades e dinheiro trocados na hora; aviso “Troca fechada” |
+| 6 | Na TV, só com o controle | Setas percorrem a lista; OK marca e desmarca; Voltar volta um passo |
+| 7 | Contra o computador | Ele aceita trocas boas para ele, recusa as que entregam um grupo, e às vezes propõe trocas |
+| 8 | Numa sala | A proposta chega no celular da outra pessoa, com o aviso de “sua vez” |

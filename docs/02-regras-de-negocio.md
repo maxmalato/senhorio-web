@@ -148,6 +148,13 @@ Na sua vez, o jogador pode propor comprar ou vender uma propriedade por dinheiro
 - **RN-096** Cada jogador pode fazer no máximo {maxPropostasTurno} = 2 propostas por turno, para não travar a partida.
 - **RN-097** O banco não avalia se o preço é justo; negociação é entre os jogadores.
 
+## Troca entre jogadores
+
+Regra da versão web (não existe no Roku). Na sua vez, o jogador pode propor trocar propriedades com outro jogador, com dinheiro opcional para um dos lados. Fica no menu em “Negociar”, ao lado da venda simples.
+
+- **RN-098** A troca envolve quantas propriedades quiser de cada lado (inclusive nenhuma de um dos lados), desde que haja pelo menos uma propriedade no total, e um valor em dinheiro opcional pago por um dos lados: quem propõe paga ou recebe. Dinheiro dos dois lados se anula, por isso é um valor só.
+- **RN-099** Valem as mesmas condições da venda simples: só o jogador da vez propõe; presos não propõem nem recebem (RN-075); só entram propriedades sem hipoteca e sem casas em nenhuma rua do grupo (RN-065, RN-092); o dinheiro não passa do que quem paga tem em caixa (RN-093); a outra parte vê o resumo e escolhe “Recusar” (em foco) ou “Aceitar” (RN-094); aceita, tudo é transferido na hora, recusada, nada muda (RN-095); o banco não julga se a troca é justa (RN-097). O limite de {maxPropostasTurno} = 2 propostas por turno (RN-096) vale para compras, vendas e trocas somadas.
+
 ## Dívidas e falência
 
 Quem deve mais do que tem em caixa precisa levantar o dinheiro vendendo casas e hipotecando; se nem assim alcançar, vai à falência.

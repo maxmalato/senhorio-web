@@ -17,7 +17,7 @@ import {
 import { payBail, tryForDoubles, useJailCard } from './jail';
 import { mortgage, redeem } from './mortgage';
 import { cloneState, currentPlayer } from './state';
-import { proposeTrade, respondTrade } from './trade';
+import { proposeSwap, proposeTrade, respondTrade } from './trade';
 import { buy, endTurn, goToPostResolution, rollAndMove, startTurn } from './turn';
 import type {
   Action,
@@ -39,11 +39,18 @@ const PROPERTY_MENU: ActionType[] = ['BUILD', 'SELL_HOUSE', 'MORTGAGE', 'REDEEM'
  */
 const ACTIONS_BY_PHASE: Partial<Record<Phase, readonly ActionType[]>> = {
   TURN_START: ['START_TURN'],
-  PRE_ROLL: ['ROLL_DICE', 'PROPOSE_TRADE', 'QUIT', ...PROPERTY_MENU],
+  PRE_ROLL: ['ROLL_DICE', 'PROPOSE_TRADE', 'PROPOSE_SWAP', 'QUIT', ...PROPERTY_MENU],
   JAIL_DECISION: ['ROLL_DICE', 'PAY_BAIL', 'USE_JAIL_CARD', 'QUIT', ...PROPERTY_MENU],
   PURCHASE_DECISION: ['BUY', 'DECLINE_PURCHASE', 'SELL_HOUSE', 'MORTGAGE'],
   CARD: ['CONFIRM'],
-  POST_RESOLUTION: ['ROLL_DICE', 'END_TURN', 'PROPOSE_TRADE', 'QUIT', ...PROPERTY_MENU],
+  POST_RESOLUTION: [
+    'ROLL_DICE',
+    'END_TURN',
+    'PROPOSE_TRADE',
+    'PROPOSE_SWAP',
+    'QUIT',
+    ...PROPERTY_MENU,
+  ],
   RAISE_MONEY: ['SELL_HOUSE', 'MORTGAGE', 'DECLARE_BANKRUPTCY'],
   BANKRUPTCY: ['CONFIRM'],
   GAME_OVER: [],
@@ -141,6 +148,8 @@ function applyAction(
       return redeem(state, ctx, events, actingPlayer(state), action.position);
     case 'PROPOSE_TRADE':
       return proposeTrade(state, ctx, events, action);
+    case 'PROPOSE_SWAP':
+      return proposeSwap(state, ctx, events, action);
     case 'RESPOND_TRADE':
       respondTrade(state, events, action.accept === true);
       return null;

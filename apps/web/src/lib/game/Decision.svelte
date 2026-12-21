@@ -13,6 +13,7 @@
     redeemCost,
     streetsWithSellableHouse,
     tradableProperties,
+    tradeKind,
     tradeTargets,
     transition,
     type Action,
@@ -37,6 +38,8 @@
   import Stepper from '../ui/Stepper.svelte';
   import type { Game } from './game.svelte';
   import { menuAvailable as isMenuAvailable } from './menu';
+  import SwapBuilder from './trade/SwapBuilder.svelte';
+  import TradeSummary from './trade/TradeSummary.svelte';
 
   let {
     game,
@@ -62,6 +65,7 @@
     | 'trade-pick'
     | 'trade-buyer'
     | 'trade-amount'
+    | 'swap'
     | 'quit';
 
   let mode: Mode = $state('main');
@@ -97,8 +101,13 @@
     selected = first;
   }
 
+  /** Troca (RN-098): o montador tem os próprios passos. */
+  let swapBuilder: { back: () => boolean } | undefined = $state();
+  let swapMarked: number[] = $state([]);
+
   /** Volta um passo (Voltar/Esc). Devolve false quando não há para onde voltar. */
   export function goBack(): boolean {
+    if (mode === 'swap' && swapBuilder) return swapBuilder.back();
     const back: Partial<Record<Mode, Mode>> = {
       menu: 'main',
       quit: 'menu',
@@ -379,6 +388,9 @@
       otherPlayer: trade.other,
     });
   }
+  async function sendSwap(action: Action) {
+    await act(action);
+  }
   async function answer(accept: boolean) {
     const proposal = s.pending?.type === 'trade' ? s.pending : null;
     if (!proposal) return;
@@ -392,7 +404,7 @@
   // ---------- destaque no tabuleiro da propriedade escolhida na lista ----------
   const markedNow = $derived.by((): number[] => {
     const one = (pos: number | null) => (pos === null || pos < 0 ? [] : [pos]);
-    if (s.pending?.type === 'trade') return [s.pending.position];
+    if (s.pending?.type === 'trade') return [...s.pending.give, ...s.pending.take];
     switch (mode) {
       case 'build':
         return one(pick(buildItems));
@@ -407,6 +419,8 @@
       case 'trade-buyer':
       case 'trade-amount':
         return one(trade.position);
+      case 'swap':
+        return swapMarked;
       default:
         return [];
     }
@@ -543,30 +557,39 @@
     </Card>
   {:else if s.pending?.type === 'trade'}
     {@const proposal = s.pending}
-    {@const owner = proposal.direction === 'buy' ? proposal.other : proposal.proposer}
+    {@const kind = tradeKind(proposal)}
     <!-- D-18: resposta; Recusar em foco para evitar aceite sem querer -->
     <Card
       eyebrow={game.handoff
         ? extra('D-18', 'subtitle', { owner: name(proposal.other) })
         : t('W-39')}
-      title={proposal.direction === 'buy'
-        ? t('D-18', {
-            player: name(proposal.proposer),
-            amount: brl(proposal.amount),
-            property: spaceName(proposal.position),
-          })
-        : extra('D-18', 'sellText', {
-            player: name(proposal.proposer),
-            amount: brl(proposal.amount),
-            property: spaceName(proposal.position),
-          })}
+      title={kind === 'swap'
+        ? t('D-18b', { player: name(proposal.proposer) })
+        : kind === 'buy'
+          ? t('D-18', {
+              player: name(proposal.proposer),
+              amount: brl(proposal.money),
+              property: spaceName(proposal.take[0] ?? -1),
+            })
+          : extra('D-18', 'sellText', {
+              player: name(proposal.proposer),
+              amount: brl(-proposal.money),
+              property: spaceName(proposal.give[0] ?? -1),
+            })}
       {onminimize}
     >
-      <div class="prop-line">
-        <span class="sw" style:background={propertyColor(proposal.position)}></span>
-        <b>{spaceName(proposal.position)}</b>
-        <span>{t('I-38', { owner: name(owner), amount: brl(priceOf(proposal.position)) })}</span>
-      </div>
+      {#if kind === 'swap'}
+        <!-- do ponto de vista de quem responde: dá o que o proponente pede, recebe o que ele dá -->
+        <TradeSummary give={proposal.take} receive={proposal.give} pay={-proposal.money} />
+      {:else}
+        {@const position = (kind === 'buy' ? proposal.take[0] : proposal.give[0]) ?? -1}
+        {@const owner = kind === 'buy' ? proposal.other : proposal.proposer}
+        <div class="prop-line">
+          <span class="sw" style:background={propertyColor(position)}></span>
+          <b>{spaceName(position)}</b>
+          <span>{t('I-38', { owner: name(owner), amount: brl(priceOf(position)) })}</span>
+        </div>
+      {/if}
       <div class="actions">
         <button
           class="btn secondary"
@@ -703,10 +726,27 @@
           disabled={!sellChoices.length || !targets.length}
           onclick={() => chooseDirection('sell')}>{options('D-17a')[1]}</button
         >
+        <!-- RN-098: troca de propriedades, com dinheiro opcional para um lado -->
+        <button
+          class="btn secondary"
+          type="button"
+          disabled={!targets.length || (!sellChoices.length && !buyChoices.length)}
+          onclick={() => open('swap')}>{options('D-17a')[2]}</button
+        >
         <button class="btn secondary" type="button" onclick={() => goBack()}>{t('I-08')}</button>
       </div>
       <p class="hint">{extra('D-18', 'limit', { max: p.maxProposalsPerTurn })}</p>
     </Card>
+  {:else if mode === 'swap'}
+    <SwapBuilder
+      bind:this={swapBuilder}
+      bind:marked={swapMarked}
+      state={s}
+      ctx={game.ctx}
+      {actor}
+      onsend={sendSwap}
+      onexit={() => open('trade-direction')}
+    />
   {:else if mode === 'trade-pick'}
     {@const list = trade.direction === 'buy' ? buyChoices : sellChoices}
     <Card eyebrow={t('I-55', { n: 2, total: 3 })} title={t('D-17b')}>

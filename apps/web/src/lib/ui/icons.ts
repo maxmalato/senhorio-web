@@ -58,6 +58,7 @@ export const ICONS = {
   },
   bank: { nodes: [path('M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18')] },
   key: { nodes: [circle({ cx: 8, cy: 15, r: 4 }), path('M11 12l9-9M17 6l3 3M15 8l2 2')] },
+  check: { nodes: [path('M5 12.5l4.5 4.5L19 7')] },
   swap: { nodes: [path('M4 8h14l-3.5-3.5M20 16H6l3.5 3.5')] },
   pause: {
     fill: true,

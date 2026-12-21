@@ -744,11 +744,11 @@
     "D-10": {
       "text": "O que você quer fazer, {player}?",
       "options": [
-        "Construir",
+        "Construir casas e hotel",
         "Vender casas",
         "Hipotecar",
         "Resgatar",
-        "Venda simples",
+        "Negociar",
         "Pausar",
         "Abandonar"
       ]
@@ -778,8 +778,25 @@
       "options": ["Não, continuar", "Sim, abandonar"]
     },
     "D-17a": {
-      "text": "Comprar ou vender?",
-      "options": ["Comprar de alguém", "Vender para alguém"]
+      "text": "Comprar, vender ou trocar?",
+      "options": ["Comprar de alguém", "Vender para alguém", "Trocar com alguém"]
+    },
+    "D-17d": "Trocar com quem?",
+    "D-17e": {
+      "text": "O que você dá?",
+      "hint": "Marque as suas propriedades que entram na troca. Pode não marcar nenhuma."
+    },
+    "D-17f": {
+      "text": "O que você recebe de {player}?",
+      "hint": "Marque as propriedades de {player} que você quer. Pode não marcar nenhuma."
+    },
+    "D-17g": {
+      "text": "E o dinheiro?",
+      "options": ["Sem dinheiro", "Você paga", "Você recebe"]
+    },
+    "D-17h": {
+      "text": "Confira a troca com {player}",
+      "options": ["Enviar proposta", "Voltar"]
     },
     "D-17b": {
       "text": "Qual propriedade?",
@@ -798,6 +815,7 @@
       "limit": "Limite de {max} propostas por turno",
       "sellText": "{player} quer vender {property} por {amount}"
     },
+    "D-18b": "{player} propõe uma troca",
     "D-19": {
       "text": "{player}, faltam {amount} para pagar {creditor}",
       "options": ["Vender casas", "Hipotecar", "Declarar falência"],
@@ -852,6 +870,7 @@
     "M-15": "Negócio fechado! {property} agora é de {buyer}.",
     "M-16": "{owner} recusou. Quem sabe na próxima rodada.",
     "M-17": "{player} faliu. Foi bom enquanto durou.",
+    "M-19": "Troca fechada entre {proposer} e {other}!",
     "M-18": "Tempo esgotado! Última rodada.",
     "A-01": {
       "text": "Como jogar",
@@ -872,7 +891,7 @@
         "Role os dois dados e ande a soma. A casa onde parar é resolvida na hora.",
         "Passou ou parou na Partida: receba {passStartBonus}.",
         "Dados iguais (dupla): jogue de novo. Três duplas seguidas mandam para a prisão.",
-        "Antes de rolar ou depois de resolver a casa, o Menu tem Construir, Vender casas, Hipotecar, Resgatar e Venda simples."
+        "Antes de rolar ou depois de resolver a casa, o Menu tem Construir casas e hotel, Vender casas, Hipotecar, Resgatar e Negociar."
       ]
     },
     "A-04": {
@@ -901,7 +920,7 @@
         "Vai para a prisão quem para em Vá para a prisão, tira essa carta ou faz três duplas seguidas. Não passa pela Partida.",
         "Para sair: tente uma dupla, pague {bail} ou use a carta Saia da prisão.",
         "No {maxJailTurns}º turno sem dupla, a fiança é obrigatória.",
-        "Preso não cobra aluguel nem faz vendas simples.",
+        "Preso não cobra aluguel nem negocia.",
         "Quem só para na Prisão pela soma dos dados está só visitando."
       ]
     },
@@ -914,11 +933,11 @@
       ]
     },
     "A-08": {
-      "text": "Hipoteca e venda simples",
+      "text": "Hipoteca e negociação",
       "options": [
         "Hipotecar dá {mortgagePercent}% do preço na hora. Para resgatar, devolva esse valor com {interestPercent}% de juros.",
-        "Na sua vez, proponha comprar ou vender uma propriedade sem casas e sem hipoteca, por um valor em dinheiro. A outra pessoa aceita ou recusa.",
-        "Até {maxProposals} propostas por turno."
+        "Na sua vez, em Negociar: compre ou venda uma propriedade por dinheiro, ou troque propriedades (quantas quiser de cada lado, com dinheiro para um dos lados, se quiser). A outra pessoa aceita ou recusa.",
+        "Só entram propriedades sem casas no grupo e sem hipoteca. Até {maxProposals} propostas por turno, somando compras, vendas e trocas."
       ]
     },
     "A-09": {
@@ -1045,6 +1064,8 @@
     "H-23": "{player} faliu",
     "H-24": "{player} abandonou a partida",
     "H-25": "Tempo esgotado: última rodada",
+    "H-27": "{proposer} e {other} fecharam uma troca",
+    "H-28": "{other} recusou a troca proposta por {proposer}",
     "H-26": "{player} pagou {amount} de juros de hipoteca",
     "defaultNames": ["Ana", "Bruno", "Carla", "Diego", "Elisa", "Fábio"],
     "I-92": "Salva {when}",
@@ -1063,6 +1084,11 @@
     "I-105": "Quem joga",
     "I-106": "Pelo menos uma pessoa precisa jogar.",
     "I-107": "Fechar",
+    "I-108": "Você dá",
+    "I-109": "Você recebe",
+    "I-110": "Nada",
+    "I-111": "Escolha pelo menos uma propriedade, sua ou de {player}.",
+    "I-112": "Só entram propriedades sem casas no grupo e sem hipoteca.",
     "W-01": "Criar sala",
     "W-02": "Entrar com código",
     "W-03": "Você vai receber um código para passar aos outros jogadores.",

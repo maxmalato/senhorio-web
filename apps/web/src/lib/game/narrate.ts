@@ -4,6 +4,7 @@
 
 import {
   mortgageValue,
+  tradeKind,
   type EngineContext,
   type GameEvent,
   type GameState,
@@ -130,9 +131,18 @@ export function narrate(
       return event.quit ? say('H-24', '', vars) : say('H-23', 'M-17', vars);
     }
     case 'TradeAnswered': {
-      const property = spaceName(event.position);
+      const kind = tradeKind(event);
+      if (kind === 'swap') {
+        const vars = { proposer: name(event.proposer), other: name(event.other) };
+        return event.accepted
+          ? say('H-27', 'M-19', vars)
+          : say('H-28', 'M-16', { ...vars, owner: name(event.other) });
+      }
+      // venda simples: a propriedade que mudou (ou mudaria) de dono
+      const position = (kind === 'buy' ? event.take[0] : event.give[0]) ?? -1;
+      const property = spaceName(position);
       if (event.accepted) {
-        const buyer = finalState.properties[String(event.position)]?.owner ?? BANK;
+        const buyer = finalState.properties[String(position)]?.owner ?? BANK;
         return say('H-21', 'M-15', { property, buyer: name(buyer) });
       }
       return say('H-22', 'M-16', { property, owner: name(event.other) });

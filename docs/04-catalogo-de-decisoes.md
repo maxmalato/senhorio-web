@@ -54,11 +54,11 @@ No D-05, “Usar carta” só aparece para quem tem a carta Saia da prisão. O c
 
 ## Menu ✱
 
-O menu abre só para o jogador da vez, em D-02, D-03, D-04, D-05 e D-08; cada ação mostra o efeito em dinheiro antes de confirmar. No D-05 (preso), “Venda simples” fica desabilitada com o motivo (RN-075).
+O menu abre só para o jogador da vez, em D-02, D-03, D-04, D-05 e D-08; cada ação mostra o efeito em dinheiro antes de confirmar. No D-05 (preso), “Negociar” fica desabilitada com o motivo (RN-075).
 
 | Código | Tela | Texto da tela | Opções | Consequência |
 | --- | --- | --- | --- | --- |
-| D-10 | Menu principal | O que você quer fazer, {jogador}? | **Construir** · Vender casas · Hipotecar · Resgatar · Venda simples · Pausar · Abandonar | Abre a tela escolhida; ações sem item possível ficam desabilitadas com o motivo |
+| D-10 | Menu principal | O que você quer fazer, {jogador}? | **Construir casas e hotel** · Vender casas · Hipotecar · Resgatar · Negociar · Pausar · Abandonar (na web; no Roku, “Construir” e “Venda simples”) | Abre a tela escolhida; ações sem item possível ficam desabilitadas com o motivo |
 | D-11 | Construir | Onde construir? Casa custa {valor} | Lista de ruas permitidas (▲ ▼), **Construir** · Concluir | Mostra a escada de aluguel antes e depois; só lista ruas que respeitam a construção uniforme (RN-052) |
 | D-12 | Vender casas | Vender casa por {valor}? | Lista de ruas com casas, **Vender** · Concluir | Recebe 50% do custo (RN-054) |
 | D-13 | Hipotecar | Hipotecar {casa} por {valor}? | Lista de propriedades sem casas no grupo, **Hipotecar** · Concluir | Recebe 50% do preço; deixa de cobrar aluguel (RN-060 a RN-062) |
@@ -72,11 +72,22 @@ A proposta tem 3 passos para quem propõe (tipo, propriedade, valor), mais a esc
 
 | Código | Tela | Texto da tela | Opções | Consequência |
 | --- | --- | --- | --- | --- |
-| D-17a | Tipo de proposta | Comprar ou vender? | **Comprar de alguém** · Vender para alguém | Lista só propriedades elegíveis (RN-092) |
+| D-17a | Tipo de proposta | Comprar, vender ou trocar? | **Comprar de alguém** · Vender para alguém · Trocar com alguém | Lista só propriedades elegíveis (RN-092); “Trocar” só na web (RN-098) |
 | D-17b | Escolher propriedade | Qual propriedade? | Lista com dono e preço de tabela (▲ ▼), **OK** | Jogadores presos não aparecem (RN-090) |
 | I-49 | Escolher comprador (só ao vender) | Para quem vender {casa}? | Lista dos jogadores que podem negociar (▲ ▼), **OK** | Presos e falidos não aparecem (RN-075) |
 | D-17c | Escolher valor | Quanto oferecer por {casa}? (ao vender: Por quanto vender {casa}?) | ◀ ▶ ajusta R$ 10 (segurando, R$ 50), **Enviar proposta** · Cancelar | Valor inicial = preço de tabela; limite = dinheiro de quem paga (RN-093) |
 | D-18 | Resposta | Passe o controle para {dono} · {jogador} oferece {valor} por {casa} (ao vender: {jogador} quer vender {casa} por {valor}) | **Recusar** · Aceitar | Aceitar: transfere na hora (RN-095). Foco no Recusar para evitar aceite acidental |
+
+Troca (web, RN-098), depois de “Trocar com alguém”:
+
+| Código | Tela | Texto da tela | Opções | Consequência |
+| --- | --- | --- | --- | --- |
+| D-17d | Com quem | Trocar com quem? | Lista dos jogadores que podem negociar, **OK** | Sem propriedade negociável de nenhum dos lados, o jogador aparece desabilitado |
+| D-17e | O que dá | O que você dá? | Lista de marcar (seleção múltipla) com as suas propriedades negociáveis, **Continuar** · Voltar | Pode não marcar nenhuma |
+| D-17f | O que recebe | O que você recebe de {jogador}? | Lista de marcar com as propriedades dele, **Continuar** · Voltar | Continuar só com pelo menos uma propriedade no total (I-111) |
+| D-17g | Dinheiro | E o dinheiro? | Sem dinheiro · Você paga · Você recebe; ◀ ▶ ajusta o valor; **Continuar** · Voltar | Limite = dinheiro de quem paga |
+| D-17h | Conferir | Confira a troca com {jogador} | Resumo “Você dá / Você recebe”, **Enviar proposta** · Voltar | Abre a proposta (RN-094) |
+| D-18b | Resposta | {jogador} propõe uma troca | Resumo do ponto de vista de quem responde, **Recusar** · Aceitar | Aceitar: transfere tudo na hora (RN-095) |
 
 Depois da resposta, a tela pede “Devolva o controle para {jogador}” e volta ao estado de onde o menu foi aberto. Na terceira proposta do turno, a opção aparece desabilitada com “Limite de 2 propostas por turno” (RN-096).
 
@@ -128,7 +139,8 @@ Cada evento mostra uma frase por 4 segundos (o OK pula a espera), em uma única 
 | M-13 | Construiu hotel | Hotel inaugurado em {casa}! Diária: {valor}. |
 | M-14 | Hipotecou | {jogador} hipotecou {casa} e recebeu {valor}. |
 | M-15 | Venda simples aceita | Negócio fechado! {casa} agora é de {comprador}. |
-| M-16 | Venda simples recusada | {dono} recusou. Quem sabe na próxima rodada. |
+| M-16 | Venda simples ou troca recusada | {dono} recusou. Quem sabe na próxima rodada. |
+| M-19 | Troca aceita (web) | Troca fechada entre {proponente} e {outro}! |
 | M-17 | Falência | {jogador} faliu. Foi bom enquanto durou. |
 | M-18 | Tempo esgotado | Tempo esgotado! Última rodada. |
 
@@ -166,6 +178,8 @@ O painel mostra as 3 últimas linhas do histórico. São frases curtas e sem hum
 | H-24 | {jogador} abandonou a partida |
 | H-25 | Tempo esgotado: última rodada |
 | H-26 | {jogador} pagou {valor} de juros de hipoteca |
+| H-27 | {proponente} e {outro} fecharam uma troca (web) |
+| H-28 | {outro} recusou a troca proposta por {proponente} (web) |
 
 ## Textos de interface
 

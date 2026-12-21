@@ -111,4 +111,6 @@ Cada melhoria numa branch `develop/nome-da-tarefa`, testada pelo dono do projeto
 | QR Code para entrar na sala | Concluída (testada pelo dono do projeto e publicada) |
 | "Modo mesa" na TV, notebook ou tablet | Concluída (testada pelo dono do projeto e publicada) |
 | "Como jogar" (regras resumidas) | Concluída (testada pelo dono do projeto e publicada) |
+| Menu: "Construir casas e hotel" e "Negociar" | Concluída (testada pelo dono do projeto e publicada) |
+| Troca entre jogadores ("Trocar com alguém") | Concluída (testada pelo dono do projeto e publicada) |
 | Histórico completo e estatísticas no fim | Ideia |
