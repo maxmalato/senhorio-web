@@ -107,3 +107,78 @@ describe('venda simples (D-17, D-18)', () => {
     expect(game.state.pending?.type).toBe('trade');
   });
 });
+
+describe('troca (RN-098)', () => {
+  it('monta a troca passo a passo, envia, e a outra pessoa vê o resumo e aceita', async () => {
+    const user = userEvent.setup();
+    const { ctx, state } = testGame();
+    const ana = state.order[state.turn]!;
+    const bruno = state.order[(state.turn + 1) % state.order.length]!;
+    state.properties['5']!.owner = ana; // Estação Sul
+    state.properties['6']!.owner = bruno; // Rua da Fonte
+    state.phase = 'PRE_ROLL';
+    const game = new Game(state, ctx, INSTANT_TIMINGS);
+    render(GameScreen, { game, onend: () => {} });
+    const brunoName = state.players[bruno]!.name;
+
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Menu/ }));
+    await user.click(screen.getByRole('option', { name: /Negociar/ }));
+    await user.click(screen.getByRole('button', { name: 'Trocar com alguém' }));
+    await user.click(screen.getByRole('option', { name: new RegExp(brunoName) }));
+
+    // o que dá: seleção múltipla, marca e desmarca
+    const mine = screen.getByRole('listbox', { name: 'O que você dá?' });
+    expect(mine).toHaveAttribute('aria-multiselectable', 'true');
+    const station = within(mine).getByRole('option', { name: /Estação Sul/ });
+    await user.click(station);
+    expect(station).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    // o que recebe; Voltar não perde o que já foi marcado
+    await user.click(screen.getByRole('button', { name: 'Voltar' }));
+    expect(screen.getByRole('option', { name: /Estação Sul/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(screen.getByRole('option', { name: /Rua da Fonte/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    // dinheiro: você paga R$ 10 (um passo)
+    await user.click(screen.getByRole('radio', { name: 'Você paga' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByRole('heading', { name: `Confira a troca com ${brunoName}` })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Enviar proposta' }));
+    expect(game.state.pending).toMatchObject({ type: 'trade', give: [5], take: [6], money: 10 });
+
+    // a outra pessoa vê do ponto de vista dela, com Recusar em foco
+    expect(await screen.findByText(/propõe uma troca/)).toBeInTheDocument();
+    const gives = screen.getByRole('region', { name: 'Você dá' });
+    const gets = screen.getByRole('region', { name: 'Você recebe' });
+    expect(within(gives).getByText('Rua da Fonte')).toBeInTheDocument();
+    expect(within(gets).getByText('Estação Sul')).toBeInTheDocument();
+    expect(within(gets).getByText('R$ 10')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByRole('button', { name: 'Recusar' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Aceitar' }));
+    expect(game.state.properties['5']?.owner).toBe(bruno);
+    expect(game.state.properties['6']?.owner).toBe(ana);
+  });
+
+  it('sem nenhuma propriedade marcada, não dá para seguir', async () => {
+    const user = userEvent.setup();
+    const { ctx, state } = testGame();
+    const bruno = state.order[(state.turn + 1) % state.order.length]!;
+    state.properties['5']!.owner = state.order[state.turn]!;
+    state.phase = 'PRE_ROLL';
+    const game = new Game(state, ctx, INSTANT_TIMINGS);
+    render(GameScreen, { game, onend: () => {} });
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /Menu/ }));
+    await user.click(screen.getByRole('option', { name: /Negociar/ }));
+    await user.click(screen.getByRole('button', { name: 'Trocar com alguém' }));
+    await user.click(screen.getByRole('option', { name: new RegExp(state.players[bruno]!.name) }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    expect(screen.getByText(/Escolha pelo menos uma propriedade/)).toBeInTheDocument();
+  });
+});

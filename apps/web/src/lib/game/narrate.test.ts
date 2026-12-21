@@ -54,7 +54,15 @@ describe('narração dos eventos (H-xx e M-xx do docs/04)', () => {
 
   it('venda simples recusada: M-16', () => {
     expect(
-      say({ type: 'TradeAnswered', accepted: false, position: 5, proposer: 0, other: 1 }).toast,
+      say({
+        type: 'TradeAnswered',
+        accepted: false,
+        proposer: 0,
+        other: 1,
+        give: [],
+        take: [5],
+        money: 100,
+      }).toast,
     ).toBe('Bruno recusou. Quem sabe na próxima rodada.');
   });
 });

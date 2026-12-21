@@ -15,30 +15,44 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
   // Lista selecionável (C-04): opção em foco com contorno dourado; desabilitada esmaecida,
-  // com o motivo na linha de baixo (docs/04).
+  // com o motivo na linha de baixo (docs/04). Com `checked`, vira seleção múltipla: cada
+  // toque ou OK marca e desmarca, e a marca aparece no fim da linha.
   let {
     items,
     selected = null,
+    checked = null,
     label,
     onselect,
   }: {
     items: Option[];
     selected?: string | number | null;
+    /** Seleção múltipla: as opções marcadas (null = escolha de uma só). */
+    checked?: (string | number)[] | null;
     label: string;
     onselect: (item: Option) => void;
   } = $props();
+
+  const multiple = $derived(checked !== null);
+  const isChosen = (item: Option) =>
+    checked !== null ? checked.includes(item.id) : selected === item.id;
 </script>
 
-<div class="opts" role="listbox" aria-label={label}>
+<div
+  class="opts"
+  class:multi={multiple}
+  role="listbox"
+  aria-label={label}
+  aria-multiselectable={multiple || undefined}
+>
   {#each items as item (item.id)}
     <button
       class="opt"
       class:icon={!!item.icon}
       class:danger={item.danger}
-      class:selected={selected === item.id}
+      class:selected={isChosen(item)}
       type="button"
       role="option"
-      aria-selected={selected === item.id}
+      aria-selected={isChosen(item)}
       disabled={item.disabled}
       data-default={selected === item.id ? 'true' : undefined}
       onclick={() => onselect(item)}
@@ -48,6 +62,11 @@
       </span>
       <b>{item.name}</b>
       <span class="val">{item.value ?? ''}</span>
+      {#if multiple}
+        <span class="box" aria-hidden="true"
+          >{#if isChosen(item)}<Icon name="check" />{/if}</span
+        >
+      {/if}
       {#if item.sub}<small>{item.sub}</small>{/if}
     </button>
   {/each}
@@ -110,6 +129,31 @@
   .selected {
     border-color: var(--ink);
     background: #fff;
+  }
+  /* seleção múltipla: quadradinho de marcar no fim da linha */
+  .multi .opt {
+    grid-template-columns: auto 1fr auto auto;
+  }
+  .multi small {
+    grid-column: 2 / 5;
+  }
+  .box {
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 0.35em;
+    border: 2px solid var(--ink-2);
+    display: grid;
+    place-items: center;
+  }
+  .selected .box {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .box :global(svg) {
+    width: 1em;
+    height: 1em;
+    stroke-width: 3;
   }
   .opt:focus-visible {
     outline: 0.2em solid var(--focus);
