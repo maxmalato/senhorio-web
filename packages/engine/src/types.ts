@@ -114,11 +114,21 @@ export interface CollectionPending {
 
 export type TradeDirection = 'buy' | 'sell';
 
-export interface TradePending {
+/**
+ * O que uma negociação entre o jogador da vez e outro jogador combina (RN-090 a RN-097 e
+ * RN-098): as propriedades que o proponente entrega (`give`), as que recebe (`take`) e o
+ * dinheiro que ele paga (`money`; negativo quando recebe). A compra e a venda simples são
+ * casos particulares: comprar = recebe 1 e paga; vender = entrega 1 e recebe.
+ */
+export interface TradeTerms {
+  give: number[];
+  take: number[];
+  money: number;
+}
+
+/** Proposta aguardando a resposta da outra parte. */
+export interface TradePending extends TradeTerms {
   type: 'trade';
-  direction: TradeDirection;
-  position: number;
-  amount: number;
   proposer: number;
   other: number;
 }
@@ -195,6 +205,14 @@ export type Action =
       amount: number;
       otherPlayer: number;
     }
+  /** RN-098: troca de propriedades, com dinheiro opcional para um dos lados. */
+  | {
+      type: 'PROPOSE_SWAP';
+      otherPlayer: number;
+      give: number[];
+      take: number[];
+      money: number;
+    }
   | { type: 'RESPOND_TRADE'; accept: boolean }
   | { type: 'DECLARE_BANKRUPTCY' }
   | { type: 'QUIT' }
@@ -248,15 +266,8 @@ export type GameEvent =
       shortfall: number;
       noWayOut: boolean;
     }
-  | {
-      type: 'TradeProposed';
-      direction: TradeDirection;
-      position: number;
-      amount: number;
-      proposer: number;
-      other: number;
-    }
-  | { type: 'TradeAnswered'; accepted: boolean; position: number; proposer: number; other: number }
+  | ({ type: 'TradeProposed'; proposer: number; other: number } & TradeTerms)
+  | ({ type: 'TradeAnswered'; accepted: boolean; proposer: number; other: number } & TradeTerms)
   | { type: 'TimeUp' }
   | { type: 'TurnEnded'; next: number; round: number };
 

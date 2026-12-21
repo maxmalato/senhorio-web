@@ -43,6 +43,7 @@ const ACTION_TYPES: ActionType[] = [
   'MORTGAGE',
   'REDEEM',
   'PROPOSE_TRADE',
+  'PROPOSE_SWAP',
   'RESPOND_TRADE',
   'DECLARE_BANKRUPTCY',
   'QUIT',
@@ -69,6 +70,19 @@ function randomAction(random: RandomSource): Action {
         amount: pick([0, 5, 10, 150, 99999, 12.5]),
         otherPlayer: pick([-1, 0, 1, 2, 3, 4, 5, 7]),
       };
+    case 'PROPOSE_SWAP': {
+      const some = () =>
+        Array.from({ length: Math.floor(random() * 3) }, () =>
+          pick([-1, 1, 3, 5, 6, 12, 15, 39, 45, 1.5]),
+        );
+      return {
+        type,
+        otherPlayer: pick([-1, 0, 1, 2, 3, 4, 5, 7]),
+        give: some(),
+        take: some(),
+        money: pick([0, -10, 50, -2000, 99999, 7.5]),
+      };
+    }
     case 'RESPOND_TRADE':
       return { type, accept: random() < 0.5 };
     case 'REMOVE_PLAYER':
